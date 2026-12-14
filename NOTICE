@@ -1,0 +1,68 @@
+Nagisumi v2
+Copyright (C) 2026 Pourya FA (PouryaFA81)
+https://github.com/PouryaFA81/Nagisumi-v2
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU
+General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version. See the LICENSE file for the full text.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Additional terms under section 7 of the GNU General Public License, version 3
+------------------------------------------------------------------------------
+
+(a) Attribution (section 7(b)). Conveyed copies and modified versions must keep this NOTICE file,
+    all copyright notices, and a visible credit on an About or licences screen:
+    "Based on Nagisumi by Pourya FA, https://github.com/PouryaFA81/Nagisumi-v2".
+
+(b) Origin (section 7(c)). Modified versions must be clearly marked as changed and must not be
+    presented as the original Nagisumi or as an official build.
+
+(c) Trade names (section 7(e)). This license grants no rights to the name "Nagisumi", its logo,
+    its icons, or the `app.nagisumi.*` application IDs.
+
+Included work
+-------------
+- Code ported from Scrollback (GPL-3.0-or-later, same author):
+  https://github.com/PouryaFA81/Scrollback
+- Code ported from Dewtype (GPL-3.0-or-later, same author): https://github.com/PouryaFA81/Dewtype .
+  Dewtype was MIT-licensed up to and including 0.4.0 and has been GPL-3.0-or-later since
+  2026-12-05; Nagisumi only uses the GPL versions. Dewtype's dictation pipeline is inspired by
+  Handy (see below).
+- tinyasr by Dmitry Karaush (GPL-3.0-or-later), the on-device speech recognition engine, vendored
+  unchanged in `native/tinyasr` (https://github.com/dkaraush/tinyasr). Its model files, which the app
+  downloads when the user picks a voice pack, are under the same licence. The models were trained
+  primarily on YODAS v3 (ESPnet, CC BY 3.0), a corpus of Creative Commons-licensed YouTube audio;
+  see its dataset card for per-source attribution.
+- Silero VAD (MIT, Copyright (c) 2020-present Silero Team), https://github.com/snakers4/silero-vad ,
+  downloaded with the first voice pack.
+
+Handy
+-----
+The dictation pipeline design (record -> VAD -> speech-to-text -> optional cleanup -> text
+insertion) and the default cleanup prompt structure that Dewtype and Nagisumi Voice follow are
+inspired by Handy (https://github.com/cjpais/Handy), licensed under the MIT License:
+
+  MIT License
+  Copyright (c) 2025 CJ Pais
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+  THE SOFTWARE.
+
+Third-party libraries keep their own licenses; see THIRD_PARTY_NOTICES.md.

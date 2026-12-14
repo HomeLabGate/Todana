@@ -1,0 +1,37 @@
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+native/tinyasr/target/
+dist/
+
+# Signing and secrets (never commit)
+keystore/
+*.jks
+*.keystore
+.env
+.env.*
+secrets.*
+.private-patterns
+
+# Agent files: keep only the shared project settings
+.claude/*
+!.claude/settings.json
+.aider*
+.cursor/
+CLAUDE.local.md
+
+# Downloaded models and raw generated art
+models/
+assets/raw/
+*.onnx
+*.ort
+*.gguf
+*.tflite
+*.task

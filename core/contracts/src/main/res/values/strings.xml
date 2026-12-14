@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="suite_app_feed">Feed</string>
+    <string name="suite_app_gallery">Gallery</string>
+    <string name="suite_app_music">Music</string>
+    <string name="suite_app_player">Player</string>
+    <string name="suite_app_files">Files</string>
+    <string name="suite_app_notes">Notes</string>
+    <string name="suite_app_office">Office</string>
+    <string name="suite_app_nearby">Nearby</string>
+    <string name="suite_app_icons">Icons</string>
+    <string name="suite_app_wallpapers">Wallpapers</string>
+</resources>

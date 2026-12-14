@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_videos">Videos</string>
+    <string name="category_images">Images</string>
+    <string name="category_audio">Audio</string>
+    <string name="category_documents">Documents</string>
+    <string name="category_downloads">Downloads</string>
+    <string name="category_apks">Installation files</string>
+    <string name="internal_storage">Internal storage</string>
+    <string name="server_host_key_changed">The server\'s host key changed. Remove and re-add the server only if you expected this.</string>
+    <string name="server_host_key_untrusted">The server\'s host key isn\'t trusted yet.</string>
+    <string name="server_not_found">Server not found</string>
+    <string name="server_connection_failed">Couldn\'t connect to the server</string>
+    <string name="archive_unsupported">Not a supported archive</string>
+    <string name="archive_create_folder_failed">Couldn\'t create the folder</string>
+    <string name="archive_read_failed">Couldn\'t read the archive</string>
+    <string name="archive_preparing">Preparing %1$s…</string>
+    <string name="archive_extracting">Extracting %1$s</string>
+    <string name="archive_adding">Adding %1$s</string>
+    <string name="archive_too_many_entries">This archive contains too many entries.</string>
+    <string name="archive_too_large">This archive expands beyond the storage safety limit.</string>
+    <string name="archive_suspicious_ratio">Suspicious compression ratio; stopped to protect your storage.</string>
+</resources>

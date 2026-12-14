@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Back</string>
+    <string name="settings_and_servers">Settings and servers</string>
+    <string name="preview_nav_home">Home</string>
+    <string name="preview_nav_search">Search</string>
+    <string name="preview_settings_section">Preferences</string>
+    <string name="preview_settings_row_title">Voice input</string>
+    <string name="preview_settings_row_subtitle">On-device dictation</string>
+    <string name="preview_segmented_all">All</string>
+    <string name="preview_segmented_saved">Saved</string>
+</resources>
