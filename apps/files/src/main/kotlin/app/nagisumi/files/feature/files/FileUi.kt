@@ -148,7 +148,7 @@ internal fun FileNode.viewMime(): String {
     val reported = mime.ifBlank { "*/*" }
     return when (reported) {
         "*/*", "application/octet-stream", "application/zip" -> when (extension) {
-            "docx", "xlsx", "pptx" -> Mime.guess(name)
+            "pdf", "docx", "xlsx", "pptx" -> Mime.guess(name)
             else -> reported
         }
         else -> reported

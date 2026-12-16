@@ -408,6 +408,9 @@ class LibraryRepository(
     fun images(newestFirst: Boolean, showHidden: Boolean) =
         mediaDao.observeImages(newestFirst, showHidden)
 
+    fun gallery(newestFirst: Boolean, showHidden: Boolean) =
+        mediaDao.observeGallery(newestFirst, showHidden)
+
     fun liked(showHidden: Boolean) = mediaDao.observeLiked(showHidden)
     fun history(showHidden: Boolean) = mediaDao.observeHistory(showHidden)
     fun hidden() = mediaDao.observeHidden()
@@ -494,12 +497,12 @@ class LibraryRepository(
     fun recentSongs(showHidden: Boolean) = merged(mediaDao.observeRecentSongs(showHidden))
 
     fun artists(showHidden: Boolean): Flow<List<ArtistRow>> = whenMerged(
-        on = { songs(showHidden).map(MergedBrowse::artists) },
+        on = { songs(showHidden).map(MergedBrowse::artists).flowOn(Dispatchers.Default) },
         off = { mediaDao.observeArtists(showHidden) },
     )
 
     fun albums(showHidden: Boolean): Flow<List<AlbumRow>> = whenMerged(
-        on = { songs(showHidden).map(MergedBrowse::albums) },
+        on = { songs(showHidden).map(MergedBrowse::albums).flowOn(Dispatchers.Default) },
         off = { mediaDao.observeAlbums(showHidden) },
     )
 
@@ -519,8 +522,8 @@ class LibraryRepository(
         merged(mediaDao.observeFolderSongs(folder, showHidden))
 
     fun searchSongs(query: String, showHidden: Boolean): Flow<List<MediaEntity>> {
-        val escaped = query.trim().replace("%", "").replace("_", "")
-        return merged(mediaDao.observeSongSearch("%$escaped%", showHidden))
+        val escaped = songSearchPattern(query)
+        return merged(mediaDao.observeSongSearch(escaped, showHidden))
     }
 
     /** Display names for "Play from…" and the preferred-source order list. */
@@ -598,6 +601,8 @@ class LibraryRepository(
     fun playlist(id: Long) = playlistDao.observe(id)
     fun playlistItems(id: Long, showHidden: Boolean) = playlistDao.observeItems(id, showHidden)
     fun membership(mediaId: Long) = playlistDao.observeMembership(mediaId)
+    fun playlistEntryIds(id: Long) = playlistDao.observeEntryIds(id)
+    fun rawPlaylistSongs() = mediaDao.observeSongs(false)
 
     suspend fun createPlaylist(name: String): Long {
         val now = System.currentTimeMillis()

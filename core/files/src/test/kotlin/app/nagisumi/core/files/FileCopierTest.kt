@@ -167,4 +167,32 @@ class FileCopierTest {
         assertTrue(dst.listFiles().orEmpty().isEmpty())
         assertEquals("keep", file.readText())
     }
+
+    @Test
+    fun deniedMoveNeverDeletesTheOriginal() = runBlocking {
+        val (src, dst) = dirs()
+        val original = File(src, "generated.txt").apply { writeText("unchanged") }
+        var writes = 0
+        var deletes = 0
+        val denied = object : FileBackend by raw {
+            override fun move(node: FileNode, fromParent: FileNode, toDir: FileNode): FileNode? {
+                writes++
+                return null
+            }
+            override fun createFile(parent: FileNode, name: String, mime: String): Pair<FileNode, OutputStream>? {
+                writes++
+                return null
+            }
+            override fun delete(node: FileNode): Boolean { deletes++; return false }
+        }
+        val copier = FileCopier({ denied })
+        assertFalse(copier.transfer(node(original), node(src), node(dst).copy(canWrite = false), true, 9L) {})
+        assertEquals(0, writes)
+        assertFalse(copier.transfer(node(original), node(src), node(dst), true, 9L) {})
+        assertEquals(2, writes)
+        assertEquals(0, deletes)
+        assertEquals("unchanged", original.readText())
+        assertTrue(dst.listFiles().orEmpty().isEmpty())
+    }
+
 }

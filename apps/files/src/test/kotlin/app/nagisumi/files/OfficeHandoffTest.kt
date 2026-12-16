@@ -18,6 +18,7 @@ class OfficeHandoffTest {
             assertEquals(prefix + "presentationml.presentation", doc.viewMime())
             assertEquals(prefix + "wordprocessingml.document", doc.copy(name = "a.docx").viewMime())
             assertEquals(prefix + "spreadsheetml.sheet", doc.copy(name = "a.xlsx").viewMime())
+            assertEquals("application/pdf", doc.copy(name = "a.pdf").viewMime())
             assertEquals(mime.ifBlank { "*/*" }, doc.copy(name = "a.zip").viewMime())
         }
         assertEquals("application/pdf", node.copy(mime = "application/pdf").viewMime())

@@ -9,4 +9,26 @@
     <string name="licenses_third_party_title">Third-party notices</string>
     <string name="licenses_third_party_summary">Libraries and their licences</string>
     <string name="files_paste_cancelled">Cancelled. Completed items stay in place.</string>
+    <string name="files_paste_here">Paste %d here</string>
+    <string name="files_paste_checking">Checking destination…</string>
+    <string name="files_paste_cannot_review">Could not review the destination. Check its access and try again.</string>
+    <string name="files_paste_starting">Preparing transfer…</string>
+    <string name="files_review_paste">Review paste</string>
+    <string name="files_review_destination">%1$d item(s) into %2$s</string>
+    <string name="files_no_name_conflicts">No name conflicts.</string>
+    <string name="files_keep_both">Keep both</string>
+    <string name="files_skip">Skip</string>
+    <string name="files_replace">Replace</string>
+    <string name="files_replace_not_supported">Replace is unavailable for this destination.</string>
+    <string name="files_continue_paste">Continue paste</string>
+    <string name="files_confirm_replacement">Confirm replacement</string>
+    <string name="files_confirm_replacement_body">Replace %d existing file(s)? Each original stays until its copy is verified.</string>
+    <string name="files_paste_results">Transfer results</string>
+    <string name="files_paste_copied">Copied</string>
+    <string name="files_paste_moved">Moved</string>
+    <string name="files_paste_source_retained">Copied; source kept</string>
+    <string name="files_paste_skipped">Skipped</string>
+    <string name="files_paste_failed">Failed; source kept</string>
+    <string name="files_paste_not_started">Not started</string>
+    <string name="files_retry_failed">Retry failed items</string>
 </resources>

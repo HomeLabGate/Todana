@@ -85,15 +85,13 @@ fun Modifier.glass(
     elevation: Dp = NgGlass.shadow,
     fill: Color = NgColors.GlassFill,
 ): Modifier {
-    val base = this
-        .shadow(
+    val base = (if (elevation > 0.dp) this.shadow(
             elevation = elevation,
             shape = shape,
             clip = false,
             ambientColor = Color.Black,
             spotColor = Color.Black,
-        )
-        .clip(shape)
+        ) else this).clip(shape)
     val frosted = if (hazeState != null) {
         base.hazeBlur(HazeInput.Sources(hazeState), FrostStyle).background(fill)
     } else {
@@ -146,6 +144,7 @@ fun GlassIconButton(
     tint: Color = NgColors.TextPrimary,
     label: String? = null,
     hazeState: HazeState? = null,
+    shadow: Boolean = true,
 ) {
     val interaction = remember { MutableInteractionSource() }
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -153,7 +152,7 @@ fun GlassIconButton(
             Modifier
                 .pressable(interaction)
                 .size(size)
-                .glass(NgRadius.Pill, hazeState, elevation = 10.dp)
+                .glass(NgRadius.Pill, hazeState, elevation = if (shadow) 10.dp else 0.dp)
                 .semantics(mergeDescendants = true) {
                     this.contentDescription = contentDescription
                     role = Role.Button

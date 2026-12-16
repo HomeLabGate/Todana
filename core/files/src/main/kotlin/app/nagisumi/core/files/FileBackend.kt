@@ -13,6 +13,9 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.StandardCopyOption
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Operations one storage kind supports. Cross-backend copy/move is done by [FileCopier]. */
@@ -28,6 +31,11 @@ interface FileBackend {
 
     /** Overwrites an existing file. */
     fun openOutput(node: FileNode): OutputStream? = null
+
+    /** Providers without atomic replacement must never remove an existing destination. */
+    fun supportsAtomicReplace(target: FileNode): Boolean = false
+
+    fun replaceVerified(staged: FileNode, expected: FileNode): Boolean = false
 
     /** Native move within this backend, or null when the caller must copy and delete. */
     fun move(node: FileNode, fromParent: FileNode, toDir: FileNode): FileNode?
@@ -80,6 +88,32 @@ class RawFileBackend : FileBackend {
 
     override fun openOutput(node: FileNode): OutputStream? =
         runCatching { File(node.id).outputStream() }.getOrNull()
+
+    override fun supportsAtomicReplace(target: FileNode): Boolean =
+        target.kind == NodeKind.RAW && !target.isDir && target.canWrite &&
+            Files.isRegularFile(File(target.id).toPath(), LinkOption.NOFOLLOW_LINKS)
+
+    override fun replaceVerified(staged: FileNode, expected: FileNode): Boolean {
+        val source = File(staged.id)
+        val destination = File(expected.id)
+        if (source.parentFile != destination.parentFile || source == destination) return false
+        if (!supportsAtomicReplace(expected) ||
+            !Files.isRegularFile(source.toPath(), LinkOption.NOFOLLOW_LINKS)
+        ) return false
+        val current = FileNode.raw(destination)
+        if (current.size != expected.size || current.modified != expected.modified) return false
+        return try {
+            Files.move(
+                source.toPath(), destination.toPath(),
+                StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING,
+            )
+            true
+        } catch (_: IOException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
+    }
 
     override fun move(node: FileNode, fromParent: FileNode, toDir: FileNode): FileNode? {
         val destination = File(toDir.id, node.name)
@@ -170,7 +204,12 @@ class SafFileBackend(private val resolver: ContentResolver) : FileBackend {
         mime: String,
     ): Pair<FileNode, OutputStream>? = runCatching {
         val uri = DocumentsContract.createDocument(resolver, parent.uri, mime, name) ?: return null
-        val out = resolver.openOutputStream(uri) ?: return null
+        val out = try {
+            resolver.openOutputStream(uri) ?: throw IOException("Cannot open new document")
+        } catch (e: Exception) {
+            runCatching { DocumentsContract.deleteDocument(resolver, uri) }
+            throw e
+        }
         nodeFor(parent, uri, name, false, mime) to out
     }.getOrNull()
 

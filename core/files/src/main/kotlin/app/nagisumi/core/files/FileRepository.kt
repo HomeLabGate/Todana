@@ -20,7 +20,10 @@ import java.io.InputStream
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,7 +49,12 @@ data class StorageSummary(
     val used: Long get() = total - free
 }
 
-data class Clipboard(val nodes: List<FileNode>, val fromParent: FileNode, val move: Boolean)
+data class Clipboard(
+    val nodes: List<FileNode>,
+    val fromParent: FileNode,
+    val move: Boolean,
+    val batchId: String = java.util.UUID.randomUUID().toString(),
+)
 
 data class OpResult(val ok: Int, val failed: Int)
 
@@ -67,6 +75,7 @@ class FileRepository(
 
     private val _clipboard = MutableStateFlow<Clipboard?>(null)
     val clipboard: StateFlow<Clipboard?> = _clipboard.asStateFlow()
+    private val reviewedWrites = Mutex()
 
     fun setClipboard(value: Clipboard?) {
         _clipboard.value = value
@@ -196,68 +205,54 @@ class FileRepository(
         OpResult(ok, failed)
     }
 
-    /**
-     * Paste into [dest]. Native moves stay on one storage; other moves delete sources only after a
-     * verified copy. Cancelling the caller removes a half-written destination at the next block.
-     */
-    suspend fun paste(
-        clip: Clipboard,
-        dest: FileNode,
-        onProgress: (PasteProgress) -> Unit = {},
-    ): OpResult = withContext(Dispatchers.IO) {
-        var ok = 0
-        var failed = 0
-        val copier = FileCopier(::backend) { node ->
-            if (node.kind == NodeKind.MEDIA) {
-                resolver.openInputStream(node.uri)
-            } else {
-                backend(node).openInput(node)
+    suspend fun planPaste(clip: Clipboard, dest: FileNode): PastePlan =
+        withContext(Dispatchers.IO) { PasteReview(::backend).plan(clip, dest) }
+
+    suspend fun pasteReviewed(
+        plan: PastePlan,
+        decisions: Map<String, PasteChoice>,
+        onProgress: (PasteProgress) -> Unit,
+        onItem: (PasteItemResult) -> Unit,
+    ): Unit = withContext(Dispatchers.IO) {
+        reviewedWrites.withLock {
+            val copier = FileCopier(::backend) { node ->
+                if (node.kind == NodeKind.MEDIA) resolver.openInputStream(node.uri)
+                else backend(node).openInput(node)
             }
-        }
-        val sizes = clip.nodes.map { node ->
-            ensureActive()
-            copier.totalSize(listOf(node))
-        }
-        val total = sizes.sum()
-        var completed = 0L
-        for ((index, node) in clip.nodes.withIndex()) {
-            ensureActive()
-            onProgress(PasteProgress(node.name, completed, total))
-            if (FileCopier.insideSource(node, dest)) {
-                failed++
-                continue
-            }
-            val success = runCatching {
-                val native = if (clip.move && node.kind == dest.kind &&
-                    !backend(dest).exists(dest, node.name)
-                ) {
-                    backend(node).move(node, clip.fromParent, dest)
-                } else {
-                    null
-                }
-                if (native != null) {
-                    true
-                } else {
-                    val copied = copier.copy(node, dest, total) { progress ->
-                        onProgress(progress.copy(doneBytes = completed + progress.doneBytes))
-                    }
+            val moved = mutableSetOf<String>()
+            try {
+                for (item in plan.items) {
                     ensureActive()
-                    copied && (!clip.move || backend(node).delete(node))
+                    val choice = decisions[item.source.key] ?: PasteChoice.KEEP_BOTH
+                    val status = try {
+                        copier.transferReviewed(
+                            item, plan.target, plan.clip.fromParent, plan.clip.move, choice,
+                            totalBytes = item.source.size,
+                            onProgress = onProgress,
+                        )
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: IOException) {
+                        PasteStatus.FAILED
+                    } catch (_: RuntimeException) {
+                        PasteStatus.FAILED
+                    }
+                    if (status == PasteStatus.MOVED) moved += item.source.key
+                    onItem(PasteItemResult(item, status))
                 }
-            }.onFailure {
-                if (it is kotlin.coroutines.cancellation.CancellationException) throw it
-            }.getOrDefault(false)
-            if (success) {
-                completed += sizes[index]
-                onProgress(PasteProgress(node.name, completed, total))
-                ok++
-            } else {
-                failed++
+            } finally {
+                if (plan.clip.move && moved.isNotEmpty()) {
+                    val current = _clipboard.value
+                    if (current?.batchId == plan.clip.batchId) {
+                        val pending = current.nodes.filterNot { it.key in moved }
+                        _clipboard.compareAndSet(
+                            current,
+                            current.copy(nodes = pending).takeUnless { pending.isEmpty() },
+                        )
+                    }
+                }
             }
         }
-        // Keep the clipboard on cancellation and never clear a newer selection.
-        if (clip.move && failed == 0) _clipboard.compareAndSet(clip, null)
-        OpResult(ok, failed)
     }
 
     /** Bounded recursive name search below [root]. */

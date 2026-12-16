@@ -63,6 +63,12 @@ interface MediaDao {
     )
     fun observeImages(newestFirst: Boolean, showHidden: Boolean): Flow<List<MediaEntity>>
 
+    @Query(
+        """SELECT * FROM media WHERE kind IN ('image', 'video') AND $VISIBLE
+           ORDER BY CASE WHEN :newestFirst THEN -dateModified ELSE dateModified END, id""",
+    )
+    fun observeGallery(newestFirst: Boolean, showHidden: Boolean): Flow<List<MediaEntity>>
+
     @Query("SELECT * FROM media WHERE liked = 1 AND $VISIBLE ORDER BY likedAt DESC")
     fun observeLiked(showHidden: Boolean): Flow<List<MediaEntity>>
 
@@ -265,7 +271,8 @@ interface MediaDao {
 
     @Query(
         """SELECT * FROM media WHERE $AUDIO
-           AND (title LIKE :q OR artist LIKE :q OR album LIKE :q OR name LIKE :q)
+           AND (title LIKE :q ESCAPE '!' OR artist LIKE :q ESCAPE '!'
+                OR album LIKE :q ESCAPE '!' OR name LIKE :q ESCAPE '!')
            ORDER BY COALESCE(NULLIF(title, ''), name) COLLATE NOCASE LIMIT 300""",
     )
     fun observeSongSearch(q: String, showHidden: Boolean): Flow<List<MediaEntity>>
@@ -434,6 +441,9 @@ interface PlaylistDao {
            ORDER BY position""",
     )
     suspend fun orderedMediaIds(playlistId: Long): List<Long>
+
+    @Query("SELECT mediaId FROM playlist_entries WHERE playlistId = :playlistId ORDER BY position")
+    fun observeEntryIds(playlistId: Long): Flow<List<Long>>
 
     @Query("UPDATE playlists SET updatedAt = :now WHERE id = :id")
     suspend fun touch(id: Long, now: Long = System.currentTimeMillis())
